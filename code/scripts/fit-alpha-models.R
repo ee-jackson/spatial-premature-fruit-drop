@@ -18,8 +18,11 @@ library("extraDistr", lib.loc = "~/local/rlibs")
 # Get data ----------------------------------------------------------------
 
 test_data <-
-  readRDS("data/clean/connect_all_alpha_buffer.rds") %>%
-  mutate(log_total_seeds = log(total_seeds))
+	readRDS("data/clean/connect_all_alpha_buffer_abun.rds") %>%
+	mutate(
+		log_total_seeds = log(total_seeds),
+		log_median_abundance = log(median_abundance)
+	)
 
 alphas <- unique(test_data$alpha)
 
@@ -66,7 +69,8 @@ test_data07 <-
     conn_RC_sc = as.numeric(scale(conn_RC)),
     conn_RH_sc = as.numeric(scale(conn_RH)),
     conn_NRC_sc = as.numeric(scale(conn_NRC)),
-    log_total_seeds_sc = as.numeric(scale(log_total_seeds))
+    log_total_seeds_sc = as.numeric(scale(log_total_seeds)),
+    log_median_abundance_sc = as.numeric(scale(log_median_abundance))
   )
 
 fit07 <-
@@ -97,14 +101,15 @@ rm(fit07, test_data07)
 # alpha = 0.099 -----------------------------------------------------------
 
 test_data09 <-
-  filter(test_data, alpha == alphas[[2]]) %>%
-  filter(location == "interior") %>%
-  mutate(
-    conn_RC_sc = as.numeric(scale(conn_RC)),
-    conn_RH_sc = as.numeric(scale(conn_RH)),
-    conn_NRC_sc = as.numeric(scale(conn_NRC)),
-    log_total_seeds_sc = as.numeric(scale(log_total_seeds))
-  )
+	filter(test_data, alpha == alphas[[2]]) %>%
+	filter(location == "interior") %>%
+	mutate(
+		conn_RC_sc = as.numeric(scale(conn_RC)),
+		conn_RH_sc = as.numeric(scale(conn_RH)),
+		conn_NRC_sc = as.numeric(scale(conn_NRC)),
+		log_total_seeds_sc = as.numeric(scale(log_total_seeds)),
+		log_median_abundance_sc = as.numeric(scale(log_median_abundance))
+	)
 
 fit09 <-
   brm(
@@ -134,14 +139,15 @@ rm(fit09, test_data09)
 # alpha = 0.14 ------------------------------------------------------------
 
 test_data14 <-
-  filter(test_data, alpha == alphas[[3]]) %>%
-  filter(location == "interior") %>%
-  mutate(
-    conn_RC_sc = as.numeric(scale(conn_RC)),
-    conn_RH_sc = as.numeric(scale(conn_RH)),
-    conn_NRC_sc = as.numeric(scale(conn_NRC)),
-    log_total_seeds_sc = as.numeric(scale(log_total_seeds))
-  )
+	filter(test_data, alpha == alphas[[3]]) %>%
+	filter(location == "interior") %>%
+	mutate(
+		conn_RC_sc = as.numeric(scale(conn_RC)),
+		conn_RH_sc = as.numeric(scale(conn_RH)),
+		conn_NRC_sc = as.numeric(scale(conn_NRC)),
+		log_total_seeds_sc = as.numeric(scale(log_total_seeds)),
+		log_median_abundance_sc = as.numeric(scale(log_median_abundance))
+	)
 
 fit14 <-
   brm(
@@ -171,14 +177,15 @@ rm(fit14, test_data14)
 # alpha = 0.199 -----------------------------------------------------------
 
 test_data199 <-
-  filter(test_data, alpha == alphas[[4]]) %>%
-  filter(location == "interior") %>%
-  mutate(
-    conn_RC_sc = as.numeric(scale(conn_RC)),
-    conn_RH_sc = as.numeric(scale(conn_RH)),
-    conn_NRC_sc = as.numeric(scale(conn_NRC)),
-    log_total_seeds_sc = as.numeric(scale(log_total_seeds))
-  )
+	filter(test_data, alpha == alphas[[4]]) %>%
+	filter(location == "interior") %>%
+	mutate(
+		conn_RC_sc = as.numeric(scale(conn_RC)),
+		conn_RH_sc = as.numeric(scale(conn_RH)),
+		conn_NRC_sc = as.numeric(scale(conn_NRC)),
+		log_total_seeds_sc = as.numeric(scale(log_total_seeds)),
+		log_median_abundance_sc = as.numeric(scale(log_median_abundance))
+	)
 
 fit199 <-
   brm(
@@ -208,14 +215,15 @@ rm(fit199, test_data199)
 # alpha = 0.28 ------------------------------------------------------------
 
 test_data28 <-
-  filter(test_data, alpha == alphas[[5]]) %>%
-  filter(location == "interior") %>%
-  mutate(
-    conn_RC_sc = as.numeric(scale(conn_RC)),
-    conn_RH_sc = as.numeric(scale(conn_RH)),
-    conn_NRC_sc = as.numeric(scale(conn_NRC)),
-    log_total_seeds_sc = as.numeric(scale(log_total_seeds))
-  )
+	filter(test_data, alpha == alphas[[5]]) %>%
+	filter(location == "interior") %>%
+	mutate(
+		conn_RC_sc = as.numeric(scale(conn_RC)),
+		conn_RH_sc = as.numeric(scale(conn_RH)),
+		conn_NRC_sc = as.numeric(scale(conn_NRC)),
+		log_total_seeds_sc = as.numeric(scale(log_total_seeds)),
+		log_median_abundance_sc = as.numeric(scale(log_median_abundance))
+	)
 
 fit28 <-
   brm(
@@ -245,14 +253,15 @@ rm(fit28, test_data28)
 # alpha = 0.40 ------------------------------------------------------------
 
 test_data40 <-
-  filter(test_data, alpha == alphas[[6]]) %>%
-  filter(location == "interior") %>%
-  mutate(
-    conn_RC_sc = as.numeric(scale(conn_RC)),
-    conn_RH_sc = as.numeric(scale(conn_RH)),
-    conn_NRC_sc = as.numeric(scale(conn_NRC)),
-    log_total_seeds_sc = as.numeric(scale(log_total_seeds))
-  )
+	filter(test_data, alpha == alphas[[6]]) %>%
+	filter(location == "interior") %>%
+	mutate(
+		conn_RC_sc = as.numeric(scale(conn_RC)),
+		conn_RH_sc = as.numeric(scale(conn_RH)),
+		conn_NRC_sc = as.numeric(scale(conn_NRC)),
+		log_total_seeds_sc = as.numeric(scale(log_total_seeds)),
+		log_median_abundance_sc = as.numeric(scale(log_median_abundance))
+	)
 
 fit40 <-
   brm(
@@ -277,4 +286,3 @@ brms::add_criterion(x = fit40, criterion = "loo",
                     overwrite = TRUE)
 
 rm(fit40, test_data40)
-
