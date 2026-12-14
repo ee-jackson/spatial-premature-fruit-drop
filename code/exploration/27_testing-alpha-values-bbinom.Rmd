@@ -2,7 +2,7 @@
 title: "Testing different values of alpha for beta-binomial models"
 author: "Eleanor Jackson"
 date: "`r format(Sys.time(), '%d %B, %Y')`"
-output: 
+output:
   github_document:
     keep_html: true
 ---
@@ -12,24 +12,24 @@ knitr::opts_chunk$set(fig.path = "figures/27_testing-alpha-values-bbinom/")
 ```
 
 ```{r message=FALSE, warning=FALSE}
-library("tidyverse"); theme_set(theme_bw(base_size = 15))
+library("tidyverse"); theme_set(theme_bw(base_size = 20))
 library("broom.mixed")
 library("brms")
 library("ggdist")
-library("loo") 
+library("loo")
 library("patchwork")
 library("ggtext")
 ```
 
 ```{r}
-file_names <- as.list(dir(path = here::here("output", "models", "alpha-tests-subset"),
+file_names <- as.list(dir(path = here::here("output", "models", "alpha-tests-subset-abund"),
                           full.names = TRUE))
 
 model_list <- map(file_names, readRDS, environment())
 
-alphas <- 
+alphas <-
   round(exp(seq(log(0.07), log(0.40), length.out = 6)),
-                digits = 4) %>% 
+                digits = 4) %>%
   formatC(format = "f", drop0trailing = FALSE,
            width = 3)
 
@@ -43,7 +43,7 @@ Leave-one-out cross-validation (LOO-CV) is a popular method for comparing Bayesi
 Expected log predictive density (ELPD): If new observations are well-accounted by the posterior predictive distribution, then the density of the posterior predictive distribution is high and so is its logarithm. So higher ELPD = better predictive performance.
 
 ```{r loo-compare}
-comp <- 
+comp <-
   loo_compare(model_list$`0.0700`,
               model_list$`0.0992`,
               model_list$`0.1406`,
@@ -53,25 +53,35 @@ comp <-
 
 print(comp, digits = 3)
 
-comp %>% 
-  data.frame() %>% 
-  rownames_to_column(var = "model_name") %>% 
-  mutate(model_name = str_remove(model_name, "`")) %>% 
-  mutate(model_name = str_remove(model_name, "`")) %>% 
-  mutate(model_name = str_replace(string = model_name, 
-                                  pattern = fixed("model_list$") , 
-                                  replacement = "&alpha; = ")) %>% 
-  
-  ggplot(aes(x    = model_name, elpd_diff, 
-             y    = elpd_diff, 
-             ymin = elpd_diff - se_diff, 
-             ymax = elpd_diff + se_diff)) +
-  geom_pointrange(shape = 21, fill = "white") +
-  coord_flip() +
-  geom_hline(yintercept = 0, colour = "blue", linetype = 2) +
-  labs(x = NULL, y = "difference from model with the largest ELPD", 
-       title = "expected log predictive density (ELPD)") +
-  theme(axis.text = element_markdown())
+p1 <-
+	comp %>%
+	data.frame() %>%
+	rownames_to_column(var = "model_name") %>%
+	mutate(model_name = str_remove(model_name, "`")) %>%
+	mutate(model_name = str_remove(model_name, "`")) %>%
+	mutate(
+		model_name = str_replace(
+			string = model_name,
+			pattern = fixed("model_list$"),
+			replacement = "&alpha; = "
+		)
+	) %>%
+
+	ggplot(aes(
+		x = model_name,
+		elpd_diff,
+		y = elpd_diff,
+		ymin = elpd_diff - se_diff,
+		ymax = elpd_diff + se_diff
+	)) +
+	geom_pointrange(shape = 21, fill = "white") +
+	coord_flip() +
+	geom_hline(yintercept = 0, colour = "blue", linetype = 2) +
+	labs(
+		x = NULL,
+		y = "ELPD difference"
+	) +
+	theme(axis.text.y = element_markdown())
 
 
 ```
@@ -82,30 +92,61 @@ Has changing alpha changed the results of our model?
 
 ```{r}
 my_coef_tab <-
-  tibble(fit = model_list[c(1,2,3,4,5,6)],
-         model = names(model_list[c(1,2,3,4,5,6)])) %>%
-  mutate(tidy = purrr::map(
-    fit,
-    tidy,
-    effects = "fixed",
-    robust = TRUE
-  )) %>%
-  unnest(tidy)
+	tibble(
+		fit = model_list[c(1, 2, 3, 4, 5, 6)],
+		model = names(model_list[c(1, 2, 3, 4, 5, 6)])
+	) %>%
+	mutate(
+		tidy = purrr::map(
+			fit,
+			tidy,
+			effects = "fixed",
+			robust = TRUE
+		)
+	) %>%
+	unnest(tidy) |>
+	mutate(model_name = paste("&alpha; = ", model, sep = ""))
+```
+
+```{r}
+
+names <-
+  c("Intercept",
+    "Reproductive conspecific density",
+    "Reproductive heterospecific density",
+    "Non-reproductive conspecific density",
+    "log Total conspecific seeds",
+    "log Species abundance")
+
+values <-
+  c("(Intercept)",
+    "conn_RC_sc",
+    "conn_RH_sc",
+    "conn_NRC_sc",
+    "log_total_seeds_sc",
+    "log_median_abundance_sc")
+
+lookup <- setNames(names, values)
 ```
 
 ```{r estimate-compare, fig.height=8, fig.width=5, warning=FALSE}
 
-my_coef_tab %>% 
-  filter(term !="(Intercept)") %>% 
-  mutate(term = as.factor(term)) %>% 
-  ggplot(aes(x = term, y = estimate, ymin = conf.low, ymax = conf.high)) +
-  geom_pointrange(shape = 21, fill = "white") +
-  labs(x = "Parameters",
-       y = "Estimate ± CI [95%]") +
-  geom_hline(yintercept = 0,  color = "blue") +
-  coord_flip() +
-  theme_bw() +
-  facet_wrap(~model, ncol = 1)
+p2 <-
+    my_coef_tab %>%
+	mutate(term = str_replace_all(term, lookup)) %>%
+	mutate(term = as.factor(term)) %>%
+	ggplot(aes(x = term, y = estimate, ymin = conf.low, ymax = conf.high)) +
+	geom_pointrange(shape = 21, fill = "white", size = 0.25) +
+	labs(x = "Parameters", y = "Estimate ± CI [95%]") +
+	geom_hline(yintercept = 0, color = "blue") +
+	coord_flip() +
+	theme_bw() +
+	facet_wrap(~model_name, nrow = 1) +
+	theme(strip.text = element_markdown())
 
 ```
 
+
+```{r, fig.height=8, fig.width=10}
+p2 / p1 + plot_layout(heights = c(1,1.5))
+```
