@@ -67,19 +67,19 @@ priors <- c(
 
 # Fit main model
 fit_abund <-
-  brm(
-    formula = binom_mod_abund,
-    data = test_data,
-    prior = priors,
-    sample_prior = "yes",
-    chains = 4,
-    iter = 5000,
-    control = list(adapt_delta = 0.95),
-    cores = 4,
-    seed = 123,
-    init_r = 0.1,
-    file = "output/models/full_conn_binom_nseeds_abund"
-  )
+	brm(
+		formula = binom_mod_abund,
+		data = test_data,
+		prior = priors,
+		sample_prior = "yes",
+		chains = 4,
+		iter = 5000,
+		control = list(adapt_delta = 0.95),
+		cores = 4,
+		seed = 123,
+		init_r = 0.1,
+		file = "output/models/full_conn_binom_nseeds_abund"
+	)
 
 brms::add_criterion(x = fit_abund, criterion = "loo")
 
@@ -87,19 +87,19 @@ print(fit_abund$criteria$loo)
 
 # Fit model excluding dominant species, Alseis blackiana
 fit_abund_no_alsb <-
-  brm(
-    formula = binom_mod_abund,
-    data = filter(test_data, sp4 != "alsb"),
-    prior = priors,
-    sample_prior = "yes",
-    chains = 4,
-    iter = 5000,
-    control = list(adapt_delta = 0.95),
-    cores = 4,
-    seed = 123,
-    init_r = 0.1,
-    file = "output/models/full_conn_binom_nseeds_abund_no_alsb"
-  )
+	brm(
+		formula = binom_mod_abund,
+		data = filter(test_data, sp4 != "alsb"),
+		prior = priors,
+		sample_prior = "yes",
+		chains = 4,
+		iter = 5000,
+		control = list(adapt_delta = 0.95),
+		cores = 4,
+		seed = 123,
+		init_r = 0.1,
+		file = "output/models/full_conn_binom_nseeds_abund_no_alsb"
+	)
 
 brms::add_criterion(x = fit_abund_no_alsb, criterion = "loo")
 
@@ -107,19 +107,19 @@ print(fit_abund_no_alsb$criteria$loo)
 
 # Fit model with seed predator presence term
 fit_abund_preds <-
-  brm(
-    formula = binom_mod_abund_preds,
-    data = test_data_preds,
-    prior = priors,
-    sample_prior = "yes",
-    chains = 4,
-    iter = 5000,
-    control = list(adapt_delta = 0.95),
-    cores = 4,
-    seed = 123,
-    init_r = 0.1,
-    file = "output/models/full_conn_binom_nseeds_abund_preds"
-  )
+	brm(
+		formula = binom_mod_abund_preds,
+		data = test_data_preds,
+		prior = priors,
+		sample_prior = "yes",
+		chains = 4,
+		iter = 5000,
+		control = list(adapt_delta = 0.95),
+		cores = 4,
+		seed = 123,
+		init_r = 0.1,
+		file = "output/models/full_conn_binom_nseeds_abund_preds"
+	)
 
 brms::add_criterion(x = fit_abund_preds, criterion = "loo")
 
@@ -129,22 +129,52 @@ print(fit_abund_preds$criteria$loo)
 # only a subset of species have seed predator data
 # so comparison is restricted to the shared set of observed data
 fit_abund_predscomp <-
-  brm(
-    formula = binom_mod_abund,
-    data = test_data_preds,
-    prior = priors,
-    sample_prior = "yes",
-    chains = 4,
-    iter = 5000,
-    control = list(adapt_delta = 0.95),
-    cores = 4,
-    seed = 123,
-    init_r = 0.1,
-    file = "output/models/full_conn_binom_nseeds_abund_predscomp"
-  )
+	brm(
+		formula = binom_mod_abund,
+		data = test_data_preds,
+		prior = priors,
+		sample_prior = "yes",
+		chains = 4,
+		iter = 5000,
+		control = list(adapt_delta = 0.95),
+		cores = 4,
+		seed = 123,
+		init_r = 0.1,
+		file = "output/models/full_conn_binom_nseeds_abund_predscomp"
+	)
 
 brms::add_criterion(x = fit_abund_predscomp, criterion = "loo")
 
-print(fit_abund$criteria$loo)
+print(fit_abund_predscomp$criteria$loo)
 
-loo_compare(fit_abund, fit_abund_predscomp)
+#loo_compare(fit_abund_preds, fit_abund_predscomp)
+
+# Fit model on data containing only species with
+# model-dervied reproductive size thresholds
+
+species_list <-
+	read.csv("data/clean/species_list.csv") |>
+	select(sp4, sp6)
+
+size_thresh <-
+	read.csv("data/clean/size_thresholds_45spp.csv") %>%
+	rename(sp6 = species) |>
+	left_join(species_list)
+
+test_data_modsizethresh <- test_data |>
+	filter(sp4 %in% size_thresh$sp4)
+
+fit_size <-
+	brm(
+		formula = binom_mod_abund,
+		data = test_data_modsizethresh,
+		prior = priors,
+		sample_prior = "yes",
+		chains = 4,
+		iter = 5000,
+		control = list(adapt_delta = 0.95),
+		cores = 4,
+		seed = 123,
+		init_r = 0.1,
+		file = "output/models/full_conn_binom_nseeds_abund_modsizethresh"
+	)
